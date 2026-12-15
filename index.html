@@ -14,87 +14,284 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-hover: #0284c7;
       --cta: #f59e0b;
+      --cta-dark: #d97706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 720px; margin: 0 auto; line-height: 1.5; }
-    header { text-align: center; margin-bottom: 18px; }
-    header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
-    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
-    .controls { background: var(--card); padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; border: 1px solid #334155; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1060px; margin: 0 auto; line-height: 1.5; }
+
+    /* Top Promo Bar (Always visible above the fold on mobile; acts as top bar on desktop too) */
+    .top-promo {
+      background: linear-gradient(90deg, #1e293b 0%, #172554 100%);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top-promo-text { font-size: 0.86rem; color: #f1f5f9; }
+    .top-promo-text strong { color: var(--cta); }
+    .top-promo-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .btn-preview {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-preview:hover { background: rgba(56, 189, 248, 0.25); }
+    .btn-buy-sm {
+      background: var(--cta);
+      color: #0f172a;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .btn-buy-sm:hover { background: var(--cta-dark); color: #fff; }
+
+    header { margin-bottom: 14px; }
+    header h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+    /* Responsive 2-Column Layout on Desktop */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 840px) {
+      .layout-grid { grid-template-columns: 1.35fr 0.85fr; }
+      .top-promo { display: none; } /* Desktop uses the dedicated right-hand sticky sidebar instead */
+    }
+
+    .controls { background: var(--card); padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; border: 1px solid #334155; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    button { background: #334155; color: var(--text); border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s; flex: 1; min-width: 90px; }
-    button.active { background: var(--accent); color: #0f172a; }
+    .controls button { background: #334155; color: var(--text); border: none; padding: 10px 12px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: 0.15s; flex: 1; min-width: 90px; }
+    .controls button.active { background: var(--accent); color: #0f172a; }
     .rot-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-    .rot-grid button { min-width: 0; padding: 10px 4px; font-size: 0.85rem; }
-    .court-wrap { background: var(--card); padding: 16px; border-radius: 16px; border: 1px solid #334155; margin-bottom: 16px; }
-    .net-label { text-align: center; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; }
-    .court { position: relative; width: 100%; aspect-ratio: 1 / 1.05; max-width: 440px; margin: 0 auto; border: 4px solid var(--line); border-top: 6px solid var(--accent); border-radius: 4px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .rot-grid button { min-width: 0; padding: 9px 4px; font-size: 0.83rem; }
+
+    .court-wrap { background: var(--card); padding: 16px; border-radius: 16px; border: 1px solid #334155; }
+    .net-label { text-align: center; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; }
+    .court { position: relative; width: 100%; aspect-ratio: 1 / 1.05; max-width: 430px; margin: 0 auto; border: 4px solid var(--line); border-top: 6px solid var(--accent); border-radius: 4px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
     .front-zone { height: 33.33%; background: var(--court); border-bottom: 3px dashed rgba(255,255,255,0.85); position: relative; }
     .back-zone { height: 66.67%; background: var(--court-back); position: relative; }
-    .zone-watermark { position: absolute; right: 8px; bottom: 4px; font-size: 0.68rem; font-weight: 700; color: rgba(15, 23, 42, 0.45); text-transform: uppercase; }
-    .player { position: absolute; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; box-shadow: 0 4px 10px rgba(0,0,0,0.35); transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); border: 3px solid #fff; text-align: center; }
-    .player span { font-size: 0.65rem; font-weight: 600; opacity: 0.92; }
+    .zone-watermark { position: absolute; right: 8px; bottom: 4px; font-size: 0.66rem; font-weight: 700; color: rgba(15, 23, 42, 0.45); text-transform: uppercase; }
+    .player { position: absolute; transform: translate(-50%, -50%); width: 62px; height: 62px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.84rem; box-shadow: 0 4px 10px rgba(0,0,0,0.35); transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); border: 3px solid #fff; text-align: center; }
+    .player span { font-size: 0.63rem; font-weight: 600; opacity: 0.92; }
     .p-setter { background: #0284c7; color: #fff; }
     .p-oh { background: #16a34a; color: #fff; }
     .p-mb { background: #9333ea; color: #fff; }
     .p-opp { background: #dc2626; color: #fff; }
     .p-lib { background: #facc15; color: #0f172a; border-color: #0f172a; }
-    .coach-note { background: #0f172a; border-left: 4px solid var(--accent); padding: 12px 14px; border-radius: 8px; margin-top: 14px; font-size: 0.9rem; }
-    .coach-note strong { color: var(--accent); display: block; margin-bottom: 4px; }
-    .overlap-box { margin-top: 10px; font-size: 0.84rem; color: #cbd5e1; background: rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 8px; }
-    .cta-card { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid var(--cta); border-radius: 16px; padding: 18px; text-align: center; margin-top: 18px; }
-    .cta-card h2 { font-size: 1.15rem; margin-bottom: 6px; color: #fff; }
-    .cta-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
-    .cta-btn { display: inline-block; background: var(--cta); color: #0f172a; font-weight: 800; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-size: 0.95rem; }
+
+    .coach-note { background: #0f172a; border-left: 4px solid var(--accent); padding: 12px 14px; border-radius: 8px; margin-top: 14px; font-size: 0.88rem; }
+    .coach-note strong { color: var(--accent); display: block; margin-bottom: 3px; }
+    .overlap-box { margin-top: 10px; font-size: 0.83rem; color: #cbd5e1; background: rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 8px; }
+
+    /* Right-Hand Sidebar Card (Sticky on Desktop, Full Card on Mobile) */
+    .sidebar-card {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      border-radius: 16px;
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+    .badge { display: inline-block; background: rgba(245, 158, 11, 0.16); color: var(--cta); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; text-transform: uppercase; margin-bottom: 8px; }
+    .sidebar-card h2 { font-size: 1.18rem; line-height: 1.3; margin-bottom: 8px; color: #fff; }
+    .sidebar-card p { font-size: 0.87rem; color: #cbd5e1; margin-bottom: 12px; }
+    .perk-list { list-style: none; margin-bottom: 14px; display: flex; flex-direction: column; gap: 7px; font-size: 0.84rem; color: #e2e8f0; }
+    .perk-list li::before { content: "✓ "; color: var(--cta); font-weight: 800; }
+
+    /* Mini Inline Teaser Box */
+    .teaser-snippet {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .teaser-snippet-title { font-weight: 700; color: var(--accent); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+
+    .cta-stack { display: flex; flex-direction: column; gap: 8px; }
+    .cta-btn-primary { display: block; text-align: center; background: var(--cta); color: #0f172a; font-weight: 800; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-size: 0.94rem; transition: 0.15s; }
+    .cta-btn-primary:hover { background: var(--cta-dark); color: #fff; }
+    .cta-btn-secondary { display: block; width: 100%; text-align: center; background: transparent; color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.5); font-weight: 700; padding: 10px 14px; border-radius: 10px; font-size: 0.86rem; cursor: pointer; }
+    .cta-btn-secondary:hover { background: rgba(56, 189, 248, 0.12); }
+
+    /* Sample Preview Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      z-index: 100;
+      padding: 16px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #334155;
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sample-page {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 12px 0;
+      font-size: 0.84rem;
+      border-left: 5px solid var(--cta);
+    }
+    .sample-page h4 { font-size: 0.95rem; margin-bottom: 6px; color: #0f172a; }
+    .sample-page ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
     footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 22px; padding-bottom: 20px; }
   </style>
 </head>
 <body>
+
+<!-- Mobile Above-the-Fold Banner -->
+<div class="top-promo">
+  <div class="top-promo-text">
+    <strong>Heading to a tournament?</strong> Grab the printable 3-Bag Packing & Reffing Kit.
+  </div>
+  <div class="top-promo-actions">
+    <button class="btn-preview" onclick="openPreview()">Sneak Peek</button>
+    <a class="btn-buy-sm" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Get Kit ($19)</a>
+  </div>
+</div>
 
 <header>
   <h1>CourtIQ Volley: 5-1 & 6-2 Rotation Board</h1>
   <p>Tap any rotation and toggle Serve vs. Serve-Receive to see legal court spacing before the whistle.</p>
 </header>
 
-<div class="controls">
-  <div class="btn-row">
-    <button id="sys-51" class="active" onclick="setSystem('5-1')">5-1 Offense (1 Setter)</button>
-    <button id="sys-62" onclick="setSystem('6-2')">6-2 Offense (2 Setters)</button>
+<div class="layout-grid">
+  <!-- Left Column: Interactive Rotation Tool -->
+  <div>
+    <div class="controls">
+      <div class="btn-row">
+        <button id="sys-51" class="active" onclick="setSystem('5-1')">5-1 Offense (1 Setter)</button>
+        <button id="sys-62" onclick="setSystem('6-2')">6-2 Offense (2 Setters)</button>
+      </div>
+      <div class="btn-row">
+        <button id="phase-receive" class="active" onclick="setPhase('receive')">Serve-Receive (Passing)</button>
+        <button id="phase-serve" onclick="setPhase('serve')">Serving (Base Ready)</button>
+      </div>
+      <div class="rot-grid">
+        <button id="rot-1" class="active" onclick="setRot(1)">Rot 1</button>
+        <button id="rot-2" onclick="setRot(2)">Rot 2</button>
+        <button id="rot-3" onclick="setRot(3)">Rot 3</button>
+        <button id="rot-4" onclick="setRot(4)">Rot 4</button>
+        <button id="rot-5" onclick="setRot(5)">Rot 5</button>
+        <button id="rot-6" onclick="setRot(6)">Rot 6</button>
+      </div>
+    </div>
+
+    <div class="court-wrap">
+      <div class="net-label">▲ NET (FRONT ROW) ▲</div>
+      <div class="court" id="court">
+        <div class="front-zone"><span class="zone-watermark">10-Ft Attack Line</span></div>
+        <div class="back-zone"><span class="zone-watermark">Back Court</span></div>
+      </div>
+
+      <div class="coach-note">
+        <strong id="note-title">Rotation 1 — Setter in Zone 1 (Right Back)</strong>
+        <span id="note-body"></span>
+      </div>
+      <div class="overlap-box" id="overlap-check"></div>
+    </div>
   </div>
-  <div class="btn-row">
-    <button id="phase-receive" class="active" onclick="setPhase('receive')">Serve-Receive (Passing)</button>
-    <button id="phase-serve" onclick="setPhase('serve')">Serving (Base Ready)</button>
-  </div>
-  <div class="rot-grid">
-    <button id="rot-1" class="active" onclick="setRot(1)">Rot 1</button>
-    <button id="rot-2" onclick="setRot(2)">Rot 2</button>
-    <button id="rot-3" onclick="setRot(3)">Rot 3</button>
-    <button id="rot-4" onclick="setRot(4)">Rot 4</button>
-    <button id="rot-5" onclick="setRot(5)">Rot 5</button>
-    <button id="rot-6" onclick="setRot(6)">Rot 6</button>
-  </div>
+
+  <!-- Right Column: Sticky Guide Card + Teaser -->
+  <aside class="sidebar-card">
+    <span class="badge">13U–15U Tournament Edition</span>
+    <h2>Club Volleyball Tournament & Rotation Survival Kit</h2>
+    <p>Everything players and parents need for 7:15 AM convention center warmups, reffing duties, and zero-overlap serve receive.</p>
+
+    <ul class="perk-list">
+      <li><strong>3-Bag Packing Checklist:</strong> Court backpack, bleacher tote & hotel reset</li>
+      <li><strong>Work-Team Cheat Sheet:</strong> Line flags, libero tracker & R1 signals</li>
+      <li><strong>Printable 5-1 & 6-2 Cards:</strong> Offline court-side pocket reference</li>
+      <li><strong>Match-Day Fueling Guide:</strong> What to eat during 2-hour wave breaks</li>
+    </ul>
+
+    <div class="teaser-snippet">
+      <div class="teaser-snippet-title">Inside Tip #4 (From the Guide):</div>
+      "Pack 2 pairs of crew socks in your court bag—swapping into dry socks between Wave 1 and Wave 2 resets tired legs before bracket play."
+    </div>
+
+    <div class="cta-stack">
+      <a class="cta-btn-primary" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Download Full PDF Kit ($19) →</a>
+      <button class="cta-btn-secondary" onclick="openPreview()">👀 Preview 2 Sample Pages Free</button>
+    </div>
+  </aside>
 </div>
 
-<div class="court-wrap">
-  <div class="net-label">▲ NET (FRONT ROW) ▲</div>
-  <div class="court" id="court">
-    <div class="front-zone"><span class="zone-watermark">10-Ft Attack Line</span></div>
-    <div class="back-zone"><span class="zone-watermark">Back Court</span></div>
-  </div>
+<!-- Sample Pages Preview Modal -->
+<div class="modal-backdrop" id="previewModal" onclick="closePreview(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closePreview()">✕</button>
+    <span class="badge">Free Sample Excerpt</span>
+    <h3 style="font-size:1.15rem; margin-bottom:4px;">Take a Look Inside the Survival Kit</h3>
+    <p style="font-size:0.84rem; color:#94a3b8;">Here are two actual checklists from the printable PDF bundle:</p>
 
-  <div class="coach-note">
-    <strong id="note-title">Rotation 1 — Setter in Zone 1 (Right Back)</strong>
-    <span id="note-body"></span>
-  </div>
-  <div class="overlap-box" id="overlap-check"></div>
-</div>
+    <div class="sample-page">
+      <h4>📋 Sample 1: Bag 1 — The Court-Side Backpack</h4>
+      <ul>
+        <li><strong>Both Home & Away Jerseys:</strong> Schedule flips happen mid-day—never leave one in the hotel.</li>
+        <li><strong>Court Shoes Clipped Outside:</strong> Keep slush and convention lobby grit off the sport court.</li>
+        <li><strong>Emergency Fix Pouch:</strong> Pre-wrap, athletic tape, 4 extra hair ties, blister pads & deodorant.</li>
+        <li><strong>10,000mAh Power Bank:</strong> Wall outlets in convention halls are always full by 10:00 AM.</li>
+      </ul>
+    </div>
 
-<div class="cta-card">
-  <h2>Heading to a Multi-Day Club Tournament?</h2>
-  <p>Grab our printable <strong>Club Volleyball Tournament & Rotation Survival Guide</strong>—complete with 5-1 & 6-2 cheat sheets, work-team reffing tips, and our 3-Bag Tournament Packing List.</p>
-  <a class="cta-btn" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Get the Survival Guide ($19) →</a>
+    <div class="sample-page">
+      <h4>🚩 Sample 2: Work-Team (Reffing) Quick Rules</h4>
+      <ul>
+        <li><strong>Zero Phones at the Table:</strong> Keep phones zipped in bags—R1 refs penalize bench distraction fast.</li>
+        <li><strong>Libero Replacement Rule:</strong> One full rally must occur between two libero swaps (she can't run straight back in).</li>
+        <li><strong>Line Judge Focus:</strong> Watch the line intersection, not the ball, and wait until floor contact to signal.</li>
+      </ul>
+    </div>
+
+    <a class="cta-btn-primary" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener" style="margin-top:10px;">Unlock the Complete 4-Part Kit ($19) →</a>
+  </div>
 </div>
 
 <footer>
@@ -106,7 +303,6 @@
   let phase = 'receive';
   let rot = 1;
 
-  // Coordinates: x (0-100 left to right), y (0-100 net at top to endline at bottom)
   const data = {
     '5-1': {
       1: {
@@ -386,6 +582,14 @@
       document.getElementById('rot-' + i).classList.toggle('active', i === r);
     }
     render();
+  }
+
+  function openPreview() {
+    document.getElementById('previewModal').classList.add('open');
+  }
+
+  function closePreview() {
+    document.getElementById('previewModal').classList.remove('open');
   }
 
   function render() {
