@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourtIQ Volley | Interactive 5-1 & 6-2 Rotation & Overlap Visualizer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --court: #e07a5f;
+      --court-back: #f2cc8f;
+      --line: #ffffff;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --cta: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 720px; margin: 0 auto; line-height: 1.5; }
+    header { text-align: center; margin-bottom: 18px; }
+    header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .controls { background: var(--card); padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; border: 1px solid #334155; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    button { background: #334155; color: var(--text); border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s; flex: 1; min-width: 90px; }
+    button.active { background: var(--accent); color: #0f172a; }
+    .rot-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .rot-grid button { min-width: 0; padding: 10px 4px; font-size: 0.85rem; }
+    .court-wrap { background: var(--card); padding: 16px; border-radius: 16px; border: 1px solid #334155; margin-bottom: 16px; }
+    .net-label { text-align: center; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; }
+    .court { position: relative; width: 100%; aspect-ratio: 1 / 1.05; max-width: 440px; margin: 0 auto; border: 4px solid var(--line); border-top: 6px solid var(--accent); border-radius: 4px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .front-zone { height: 33.33%; background: var(--court); border-bottom: 3px dashed rgba(255,255,255,0.85); position: relative; }
+    .back-zone { height: 66.67%; background: var(--court-back); position: relative; }
+    .zone-watermark { position: absolute; right: 8px; bottom: 4px; font-size: 0.68rem; font-weight: 700; color: rgba(15, 23, 42, 0.45); text-transform: uppercase; }
+    .player { position: absolute; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; box-shadow: 0 4px 10px rgba(0,0,0,0.35); transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); border: 3px solid #fff; text-align: center; }
+    .player span { font-size: 0.65rem; font-weight: 600; opacity: 0.92; }
+    .p-setter { background: #0284c7; color: #fff; }
+    .p-oh { background: #16a34a; color: #fff; }
+    .p-mb { background: #9333ea; color: #fff; }
+    .p-opp { background: #dc2626; color: #fff; }
+    .p-lib { background: #facc15; color: #0f172a; border-color: #0f172a; }
+    .coach-note { background: #0f172a; border-left: 4px solid var(--accent); padding: 12px 14px; border-radius: 8px; margin-top: 14px; font-size: 0.9rem; }
+    .coach-note strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .overlap-box { margin-top: 10px; font-size: 0.84rem; color: #cbd5e1; background: rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 8px; }
+    .cta-card { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid var(--cta); border-radius: 16px; padding: 18px; text-align: center; margin-top: 18px; }
+    .cta-card h2 { font-size: 1.15rem; margin-bottom: 6px; color: #fff; }
+    .cta-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+    .cta-btn { display: inline-block; background: var(--cta); color: #0f172a; font-weight: 800; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-size: 0.95rem; }
+    footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 22px; padding-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>CourtIQ Volley: 5-1 & 6-2 Rotation Board</h1>
+  <p>Tap any rotation and toggle Serve vs. Serve-Receive to see legal court spacing before the whistle.</p>
+</header>
+
+<div class="controls">
+  <div class="btn-row">
+    <button id="sys-51" class="active" onclick="setSystem('5-1')">5-1 Offense (1 Setter)</button>
+    <button id="sys-62" onclick="setSystem('6-2')">6-2 Offense (2 Setters)</button>
+  </div>
+  <div class="btn-row">
+    <button id="phase-receive" class="active" onclick="setPhase('receive')">Serve-Receive (Passing)</button>
+    <button id="phase-serve" onclick="setPhase('serve')">Serving (Base Ready)</button>
+  </div>
+  <div class="rot-grid">
+    <button id="rot-1" class="active" onclick="setRot(1)">Rot 1</button>
+    <button id="rot-2" onclick="setRot(2)">Rot 2</button>
+    <button id="rot-3" onclick="setRot(3)">Rot 3</button>
+    <button id="rot-4" onclick="setRot(4)">Rot 4</button>
+    <button id="rot-5" onclick="setRot(5)">Rot 5</button>
+    <button id="rot-6" onclick="setRot(6)">Rot 6</button>
+  </div>
+</div>
+
+<div class="court-wrap">
+  <div class="net-label">▲ NET (FRONT ROW) ▲</div>
+  <div class="court" id="court">
+    <div class="front-zone"><span class="zone-watermark">10-Ft Attack Line</span></div>
+    <div class="back-zone"><span class="zone-watermark">Back Court</span></div>
+  </div>
+
+  <div class="coach-note">
+    <strong id="note-title">Rotation 1 — Setter in Zone 1 (Right Back)</strong>
+    <span id="note-body"></span>
+  </div>
+  <div class="overlap-box" id="overlap-check"></div>
+</div>
+
+<div class="cta-card">
+  <h2>Heading to a Multi-Day Club Tournament?</h2>
+  <p>Grab our printable <strong>Club Volleyball Tournament & Rotation Survival Guide</strong>—complete with 5-1 & 6-2 cheat sheets, work-team reffing tips, and our 3-Bag Tournament Packing List.</p>
+  <a class="cta-btn" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Get the Survival Guide ($19) →</a>
+</div>
+
+<footer>
+  Built for club players, parents & coaches • Based on standard USAV overlap rules
+</footer>
+
+<script>
+  let system = '5-1';
+  let phase = 'receive';
+  let rot = 1;
+
+  // Coordinates: x (0-100 left to right), y (0-100 net at top to endline at bottom)
+  const data = {
+    '5-1': {
+      1: {
+        title: "Rotation 1 — Setter in Zone 1 (Right Back)",
+        receive: [
+          { role: "OH1", sub: "Zone 4", cls: "p-oh", x: 18, y: 24 },
+          { role: "MB2", sub: "Zone 3", cls: "p-mb", x: 50, y: 14 },
+          { role: "OPP", sub: "Zone 2", cls: "p-opp", x: 84, y: 18 },
+          { role: "OH2", sub: "Zone 5", cls: "p-oh", x: 22, y: 66 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 74 },
+          { role: "S", sub: "Zone 1", cls: "p-setter", x: 82, y: 52 }
+        ],
+        serve: [
+          { role: "OH1", sub: "Zone 4", cls: "p-oh", x: 22, y: 18 },
+          { role: "MB2", sub: "Zone 3", cls: "p-mb", x: 50, y: 18 },
+          { role: "OPP", sub: "Zone 2", cls: "p-opp", x: 78, y: 18 },
+          { role: "OH2", sub: "Zone 5", cls: "p-oh", x: 24, y: 65 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 72 },
+          { role: "S", sub: "Serving", cls: "p-setter", x: 82, y: 94 }
+        ],
+        note: "Setter pushes up right behind OPP in Zone 2, ready to sprint to the net on contact. OH1 drops slightly to pass in the left seam while staying in front of OH2.",
+        overlap: "Overlap Watch: S (Zone 1) must stay behind OPP (Zone 2) and to the right of LIB (Zone 6) until the server strikes the ball."
+      },
+      2: {
+        title: "Rotation 2 — Setter in Zone 6 (Middle Back)",
+        receive: [
+          { role: "MB2", sub: "Zone 4", cls: "p-mb", x: 16, y: 15 },
+          { role: "OPP", sub: "Zone 3", cls: "p-opp", x: 46, y: 16 },
+          { role: "OH1", sub: "Zone 2", cls: "p-oh", x: 78, y: 58 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 22, y: 68 },
+          { role: "S", sub: "Zone 6", cls: "p-setter", x: 54, y: 46 },
+          { role: "OH2", sub: "Zone 1", cls: "p-oh", x: 82, y: 72 }
+        ],
+        serve: [
+          { role: "MB2", sub: "Zone 4", cls: "p-mb", x: 25, y: 18 },
+          { role: "OPP", sub: "Zone 3", cls: "p-opp", x: 55, y: 18 },
+          { role: "OH1", sub: "Zone 2", cls: "p-oh", x: 80, y: 18 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 25, y: 68 },
+          { role: "S", sub: "Zone 6", cls: "p-setter", x: 55, y: 68 },
+          { role: "OH2", sub: "Serving", cls: "p-oh", x: 82, y: 94 }
+        ],
+        note: "OH1 pulls back from right-front to form a 3-person passing line with LIB and OH2. Setter tucks behind OPP near the 10-foot line for a short release.",
+        overlap: "Overlap Watch: S (Zone 6) must stay between LIB (5) and OH2 (1) left-to-right, and behind OPP (3) front-to-back."
+      },
+      3: {
+        title: "Rotation 3 — Setter in Zone 5 (Left Back)",
+        receive: [
+          { role: "OPP", sub: "Zone 4", cls: "p-opp", x: 16, y: 16 },
+          { role: "OH1", sub: "Zone 3", cls: "p-oh", x: 48, y: 58 },
+          { role: "MB1", sub: "Zone 2", cls: "p-mb", x: 84, y: 15 },
+          { role: "S", sub: "Zone 5", cls: "p-setter", x: 24, y: 44 },
+          { role: "OH2", sub: "Zone 6", cls: "p-oh", x: 52, y: 74 },
+          { role: "LIB", sub: "Zone 1", cls: "p-lib", x: 82, y: 66 }
+        ],
+        serve: [
+          { role: "OPP", sub: "Zone 4", cls: "p-opp", x: 22, y: 18 },
+          { role: "OH1", sub: "Zone 3", cls: "p-oh", x: 50, y: 18 },
+          { role: "MB1", sub: "Zone 2", cls: "p-mb", x: 78, y: 18 },
+          { role: "S", sub: "Zone 5", cls: "p-setter", x: 24, y: 68 },
+          { role: "OH2", sub: "Zone 6", cls: "p-oh", x: 52, y: 72 },
+          { role: "LIB", sub: "Serving", cls: "p-lib", x: 82, y: 94 }
+        ],
+        note: "Setter starts left-back and sprints across to target on contact. OH1 drops into middle-back passing while staying closer to the net than OH2.",
+        overlap: "Overlap Watch: Biggest ref call here—OH1 (Zone 3) cannot drop deeper than OH2 (Zone 6), and S (5) cannot pass OH2 (6) horizontally."
+      },
+      4: {
+        title: "Rotation 4 — Setter in Zone 4 (Left Front)",
+        receive: [
+          { role: "S", sub: "Zone 4", cls: "p-setter", x: 16, y: 16 },
+          { role: "MB1", sub: "Zone 3", cls: "p-mb", x: 50, y: 14 },
+          { role: "OH2", sub: "Zone 2", cls: "p-oh", x: 82, y: 56 },
+          { role: "OH1", sub: "Zone 5", cls: "p-oh", x: 22, y: 66 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 74 },
+          { role: "OPP", sub: "Zone 1", cls: "p-opp", x: 84, y: 80 }
+        ],
+        serve: [
+          { role: "S", sub: "Zone 4", cls: "p-setter", x: 24, y: 18 },
+          { role: "MB1", sub: "Zone 3", cls: "p-mb", x: 52, y: 18 },
+          { role: "OH2", sub: "Zone 2", cls: "p-oh", x: 78, y: 18 },
+          { role: "OH1", sub: "Zone 5", cls: "p-oh", x: 24, y: 68 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 72 },
+          { role: "OPP", sub: "Serving", cls: "p-opp", x: 82, y: 94 }
+        ],
+        note: "Setter is front-row (only 2 front-row hitters available). Setter hugs the net in Zone 4 and sprints across to right-front on serve contact.",
+        overlap: "Overlap Watch: S (Zone 4) must stay left of MB1 (Zone 3) until contact—don't cheat toward the middle too early!"
+      },
+      5: {
+        title: "Rotation 5 — Setter in Zone 3 (Middle Front)",
+        receive: [
+          { role: "MB1", sub: "Zone 4", cls: "p-mb", x: 16, y: 15 },
+          { role: "S", sub: "Zone 3", cls: "p-setter", x: 54, y: 15 },
+          { role: "OH2", sub: "Zone 2", cls: "p-oh", x: 82, y: 58 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 22, y: 68 },
+          { role: "OPP", sub: "Zone 6", cls: "p-opp", x: 52, y: 80 },
+          { role: "OH1", sub: "Zone 1", cls: "p-oh", x: 82, y: 72 }
+        ],
+        serve: [
+          { role: "MB1", sub: "Zone 4", cls: "p-mb", x: 25, y: 18 },
+          { role: "S", sub: "Zone 3", cls: "p-setter", x: 55, y: 18 },
+          { role: "OH2", sub: "Zone 2", cls: "p-oh", x: 80, y: 18 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 25, y: 68 },
+          { role: "OPP", sub: "Zone 6", cls: "p-opp", x: 52, y: 72 },
+          { role: "OH1", sub: "Serving", cls: "p-oh", x: 82, y: 94 }
+        ],
+        note: "Short release for the setter from middle-front to right-front. OH2 drops to pass right-back while OH1 tucks deep behind OH2.",
+        overlap: "Overlap Watch: OH2 (Zone 2) must stay closer to the net than OH1 (Zone 1) and to the right of S (Zone 3)."
+      },
+      6: {
+        title: "Rotation 6 — Setter in Zone 2 (Right Front)",
+        receive: [
+          { role: "OH2", sub: "Zone 4", cls: "p-oh", x: 20, y: 56 },
+          { role: "MB2", sub: "Zone 3", cls: "p-mb", x: 50, y: 14 },
+          { role: "S", sub: "Zone 2", cls: "p-setter", x: 82, y: 15 },
+          { role: "OPP", sub: "Zone 5", cls: "p-opp", x: 16, y: 80 },
+          { role: "OH1", sub: "Zone 6", cls: "p-oh", x: 52, y: 68 },
+          { role: "LIB", sub: "Zone 1", cls: "p-lib", x: 82, y: 66 }
+        ],
+        serve: [
+          { role: "OH2", sub: "Zone 4", cls: "p-oh", x: 22, y: 18 },
+          { role: "MB2", sub: "Zone 3", cls: "p-mb", x: 50, y: 18 },
+          { role: "S", sub: "Zone 2", cls: "p-setter", x: 78, y: 18 },
+          { role: "OPP", sub: "Zone 5", cls: "p-opp", x: 22, y: 68 },
+          { role: "OH1", sub: "Zone 6", cls: "p-oh", x: 52, y: 72 },
+          { role: "LIB", sub: "Serving", cls: "p-lib", x: 82, y: 94 }
+        ],
+        note: "Easiest rotation for the setter—already standing in target Zone 2! OH2 drops back to pass left seam with OH1 and LIB.",
+        overlap: "Overlap Watch: OH2 (Zone 4) must remain closer to the net than OPP (Zone 5) until the serve is contacted."
+      }
+    },
+    '6-2': {
+      1: {
+        title: "6-2 Rotation 1 — Back-Row Setter 1 in Zone 1",
+        receive: [
+          { role: "OH1", sub: "Zone 4", cls: "p-oh", x: 18, y: 24 },
+          { role: "MB2", sub: "Zone 3", cls: "p-mb", x: 50, y: 14 },
+          { role: "S2/H", sub: "Zone 2", cls: "p-opp", x: 84, y: 18 },
+          { role: "OH2", sub: "Zone 5", cls: "p-oh", x: 22, y: 66 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 74 },
+          { role: "S1", sub: "Zone 1", cls: "p-setter", x: 82, y: 52 }
+        ],
+        serve: [
+          { role: "OH1", sub: "Zone 4", cls: "p-oh", x: 22, y: 18 },
+          { role: "MB2", sub: "Zone 3", cls: "p-mb", x: 50, y: 18 },
+          { role: "S2/H", sub: "Zone 2", cls: "p-opp", x: 78, y: 18 },
+          { role: "OH2", sub: "Zone 5", cls: "p-oh", x: 24, y: 65 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 72 },
+          { role: "S1", sub: "Serving", cls: "p-setter", x: 82, y: 94 }
+        ],
+        note: "S1 sets from back-right while S2 plays as a front-row right-side hitter—giving your team 3 front-row attackers.",
+        overlap: "Overlap Watch: S1 (Zone 1) must stay behind S2/H (Zone 2) and right of LIB (Zone 6) at serve contact."
+      },
+      2: {
+        title: "6-2 Rotation 2 — Back-Row Setter 1 in Zone 6",
+        receive: [
+          { role: "MB2", sub: "Zone 4", cls: "p-mb", x: 16, y: 15 },
+          { role: "S2/H", sub: "Zone 3", cls: "p-opp", x: 46, y: 16 },
+          { role: "OH1", sub: "Zone 2", cls: "p-oh", x: 78, y: 58 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 22, y: 68 },
+          { role: "S1", sub: "Zone 6", cls: "p-setter", x: 54, y: 46 },
+          { role: "OH2", sub: "Zone 1", cls: "p-oh", x: 82, y: 72 }
+        ],
+        serve: [
+          { role: "MB2", sub: "Zone 4", cls: "p-mb", x: 25, y: 18 },
+          { role: "S2/H", sub: "Zone 3", cls: "p-opp", x: 55, y: 18 },
+          { role: "OH1", sub: "Zone 2", cls: "p-oh", x: 80, y: 18 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 25, y: 68 },
+          { role: "S1", sub: "Zone 6", cls: "p-setter", x: 55, y: 68 },
+          { role: "OH2", sub: "Serving", cls: "p-oh", x: 82, y: 94 }
+        ],
+        note: "S1 releases from middle-back to set all 3 front-row hitters (MB2, S2/H, and OH1).",
+        overlap: "Overlap Watch: S1 (Zone 6) must stay behind S2/H (Zone 3) and between LIB (5) and OH2 (1)."
+      },
+      3: {
+        title: "6-2 Rotation 3 — Back-Row Setter 1 in Zone 5",
+        receive: [
+          { role: "S2/H", sub: "Zone 4", cls: "p-opp", x: 16, y: 16 },
+          { role: "OH1", sub: "Zone 3", cls: "p-oh", x: 48, y: 58 },
+          { role: "MB1", sub: "Zone 2", cls: "p-mb", x: 84, y: 15 },
+          { role: "S1", sub: "Zone 5", cls: "p-setter", x: 24, y: 44 },
+          { role: "OH2", sub: "Zone 6", cls: "p-oh", x: 52, y: 74 },
+          { role: "LIB", sub: "Zone 1", cls: "p-lib", x: 82, y: 66 }
+        ],
+        serve: [
+          { role: "S2/H", sub: "Zone 4", cls: "p-opp", x: 22, y: 18 },
+          { role: "OH1", sub: "Zone 3", cls: "p-oh", x: 50, y: 18 },
+          { role: "MB1", sub: "Zone 2", cls: "p-mb", x: 78, y: 18 },
+          { role: "S1", sub: "Zone 5", cls: "p-setter", x: 24, y: 68 },
+          { role: "OH2", sub: "Zone 6", cls: "p-oh", x: 52, y: 72 },
+          { role: "LIB", sub: "Serving", cls: "p-lib", x: 82, y: 94 }
+        ],
+        note: "S1 makes the long cross-court release from left-back. S2/H attacks from left-front until switching to right-side after the first ball.",
+        overlap: "Overlap Watch: OH1 (Zone 3) must stay in front of OH2 (Zone 6); S1 (5) must stay left of OH2 (6)."
+      },
+      4: {
+        title: "6-2 Rotation 4 — Setter Swap! S2 Enters Zone 1",
+        receive: [
+          { role: "OH2", sub: "Zone 4", cls: "p-oh", x: 18, y: 24 },
+          { role: "MB1", sub: "Zone 3", cls: "p-mb", x: 50, y: 14 },
+          { role: "S1/H", sub: "Zone 2", cls: "p-opp", x: 84, y: 18 },
+          { role: "OH1", sub: "Zone 5", cls: "p-oh", x: 22, y: 66 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 74 },
+          { role: "S2", sub: "Zone 1", cls: "p-setter", x: 82, y: 52 }
+        ],
+        serve: [
+          { role: "OH2", sub: "Zone 4", cls: "p-oh", x: 22, y: 18 },
+          { role: "MB1", sub: "Zone 3", cls: "p-mb", x: 50, y: 18 },
+          { role: "S1/H", sub: "Zone 2", cls: "p-opp", x: 78, y: 18 },
+          { role: "OH1", sub: "Zone 5", cls: "p-oh", x: 24, y: 65 },
+          { role: "LIB", sub: "Zone 6", cls: "p-lib", x: 52, y: 72 },
+          { role: "S2", sub: "Serving", cls: "p-setter", x: 82, y: 94 }
+        ],
+        note: "Mirror of Rotation 1! S2 now takes over setting duties from back-right while S1 transitions to front-row right-side hitter.",
+        overlap: "Overlap Watch: S2 (Zone 1) must stay behind S1/H (Zone 2) and right of LIB (Zone 6)."
+      },
+      5: {
+        title: "6-2 Rotation 5 — Back-Row Setter 2 in Zone 6",
+        receive: [
+          { role: "MB1", sub: "Zone 4", cls: "p-mb", x: 16, y: 15 },
+          { role: "S1/H", sub: "Zone 3", cls: "p-opp", x: 46, y: 16 },
+          { role: "OH2", sub: "Zone 2", cls: "p-oh", x: 78, y: 58 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 22, y: 68 },
+          { role: "S2", sub: "Zone 6", cls: "p-setter", x: 54, y: 46 },
+          { role: "OH1", sub: "Zone 1", cls: "p-oh", x: 82, y: 72 }
+        ],
+        serve: [
+          { role: "MB1", sub: "Zone 4", cls: "p-mb", x: 25, y: 18 },
+          { role: "S1/H", sub: "Zone 3", cls: "p-opp", x: 55, y: 18 },
+          { role: "OH2", sub: "Zone 2", cls: "p-oh", x: 80, y: 18 },
+          { role: "LIB", sub: "Zone 5", cls: "p-lib", x: 25, y: 68 },
+          { role: "S2", sub: "Zone 6", cls: "p-setter", x: 55, y: 68 },
+          { role: "OH1", sub: "Serving", cls: "p-oh", x: 82, y: 94 }
+        ],
+        note: "Mirror of Rotation 2. S2 pushes from middle-back while OH2 passes on the right.",
+        overlap: "Overlap Watch: S2 (Zone 6) must stay behind S1/H (Zone 3) and between LIB (5) and OH1 (1)."
+      },
+      6: {
+        title: "6-2 Rotation 6 — Back-Row Setter 2 in Zone 5",
+        receive: [
+          { role: "S1/H", sub: "Zone 4", cls: "p-opp", x: 16, y: 16 },
+          { role: "OH2", sub: "Zone 3", cls: "p-oh", x: 48, y: 58 },
+          { role: "MB2", sub: "Zone 2", cls: "p-mb", x: 84, y: 15 },
+          { role: "S2", sub: "Zone 5", cls: "p-setter", x: 24, y: 44 },
+          { role: "OH1", sub: "Zone 6", cls: "p-oh", x: 52, y: 74 },
+          { role: "LIB", sub: "Zone 1", cls: "p-lib", x: 82, y: 66 }
+        ],
+        serve: [
+          { role: "S1/H", sub: "Zone 4", cls: "p-opp", x: 22, y: 18 },
+          { role: "OH2", sub: "Zone 3", cls: "p-oh", x: 50, y: 18 },
+          { role: "MB2", sub: "Zone 2", cls: "p-mb", x: 78, y: 18 },
+          { role: "S2", sub: "Zone 5", cls: "p-setter", x: 24, y: 68 },
+          { role: "OH1", sub: "Zone 6", cls: "p-oh", x: 52, y: 72 },
+          { role: "LIB", sub: "Serving", cls: "p-lib", x: 82, y: 94 }
+        ],
+        note: "Mirror of Rotation 3. S2 runs from left-back to target; OH2 passes middle-back.",
+        overlap: "Overlap Watch: OH2 (Zone 3) stays closer to net than OH1 (Zone 6); S2 (5) stays left of OH1 (6)."
+      }
+    }
+  };
+
+  function setSystem(s) {
+    system = s;
+    document.getElementById('sys-51').classList.toggle('active', s === '5-1');
+    document.getElementById('sys-62').classList.toggle('active', s === '6-2');
+    render();
+  }
+
+  function setPhase(p) {
+    phase = p;
+    document.getElementById('phase-receive').classList.toggle('active', p === 'receive');
+    document.getElementById('phase-serve').classList.toggle('active', p === 'serve');
+    render();
+  }
+
+  function setRot(r) {
+    rot = r;
+    for (let i = 1; i <= 6; i++) {
+      document.getElementById('rot-' + i).classList.toggle('active', i === r);
+    }
+    render();
+  }
+
+  function render() {
+    const court = document.getElementById('court');
+    court.querySelectorAll('.player').forEach(el => el.remove());
+    const current = data[system][rot];
+    current[phase].forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'player ' + p.cls;
+      div.style.left = p.x + '%';
+      div.style.top = p.y + '%';
+      div.innerHTML = `${p.role}<span>${p.sub}</span>`;
+      court.appendChild(div);
+    });
+    document.getElementById('note-title').textContent = current.title;
+    document.getElementById('note-body').textContent = current.note;
+    document.getElementById('overlap-check').textContent = current.overlap;
+  }
+
+  render();
+</script>
+</body>
+</html>
