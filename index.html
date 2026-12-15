@@ -20,7 +20,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1060px; margin: 0 auto; line-height: 1.5; }
 
-    /* Top Promo Bar (Always visible above the fold on mobile; acts as top bar on desktop too) */
+    /* Mobile Above-the-Fold Banner */
     .top-promo {
       background: linear-gradient(90deg, #1e293b 0%, #172554 100%);
       border: 1px solid rgba(245, 158, 11, 0.55);
@@ -71,7 +71,7 @@
     }
     @media (min-width: 840px) {
       .layout-grid { grid-template-columns: 1.35fr 0.85fr; }
-      .top-promo { display: none; } /* Desktop uses the dedicated right-hand sticky sidebar instead */
+      .top-promo { display: none; }
     }
 
     .controls { background: var(--card); padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; border: 1px solid #334155; }
@@ -99,7 +99,7 @@
     .coach-note strong { color: var(--accent); display: block; margin-bottom: 3px; }
     .overlap-box { margin-top: 10px; font-size: 0.83rem; color: #cbd5e1; background: rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 8px; }
 
-    /* Right-Hand Sidebar Card (Sticky on Desktop, Full Card on Mobile) */
+    /* Right-Hand Sidebar Card */
     .sidebar-card {
       background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid rgba(245, 158, 11, 0.6);
@@ -108,13 +108,14 @@
       position: sticky;
       top: 16px;
     }
-    .badge { display: inline-block; background: rgba(245, 158, 11, 0.16); color: var(--cta); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; text-transform: uppercase; margin-bottom: 8px; }
+    .badge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .badge { display: inline-block; background: rgba(245, 158, 11, 0.16); color: var(--cta); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; text-transform: uppercase; }
+    .price-pill { font-size: 1.05rem; font-weight: 800; color: #fff; }
     .sidebar-card h2 { font-size: 1.18rem; line-height: 1.3; margin-bottom: 8px; color: #fff; }
     .sidebar-card p { font-size: 0.87rem; color: #cbd5e1; margin-bottom: 12px; }
     .perk-list { list-style: none; margin-bottom: 14px; display: flex; flex-direction: column; gap: 7px; font-size: 0.84rem; color: #e2e8f0; }
     .perk-list li::before { content: "✓ "; color: var(--cta); font-weight: 800; }
 
-    /* Mini Inline Teaser Box */
     .teaser-snippet {
       background: #0f172a;
       border: 1px dashed #475569;
@@ -137,7 +138,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(2, 6, 23, 0.84);
       z-index: 100;
       padding: 16px;
       overflow-y: auto;
@@ -149,7 +150,7 @@
       background: #1e293b;
       border: 1px solid #475569;
       border-radius: 16px;
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
       padding: 20px;
       position: relative;
@@ -168,17 +169,54 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .sample-page {
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      margin: 12px 0 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      min-width: 130px;
+    }
+    .tab-btn.active { background: var(--accent); color: #0f172a; }
+    .sample-sheet {
       background: #f8fafc;
       color: #0f172a;
       border-radius: 10px;
       padding: 16px;
-      margin: 12px 0;
+      margin-bottom: 12px;
       font-size: 0.84rem;
-      border-left: 5px solid var(--cta);
+      border-top: 5px solid var(--cta);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
     }
-    .sample-page h4 { font-size: 0.95rem; margin-bottom: 6px; color: #0f172a; }
-    .sample-page ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .sample-sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .sample-sheet h4 { font-size: 0.98rem; margin-bottom: 8px; color: #0f172a; }
+    .check-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .check-list label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .check-list input[type="checkbox"] { margin-top: 3px; accent-color: #0284c7; }
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 6px; }
+    .mini-table th, .mini-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .mini-table th { background: #e2e8f0; color: #0f172a; font-weight: 700; }
 
     footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 22px; padding-bottom: 20px; }
   </style>
@@ -188,11 +226,11 @@
 <!-- Mobile Above-the-Fold Banner -->
 <div class="top-promo">
   <div class="top-promo-text">
-    <strong>Heading to a tournament?</strong> Grab the printable 3-Bag Packing & Reffing Kit.
+    <strong>Heading to a tournament?</strong> Grab the 9-page printable Survival Kit.
   </div>
   <div class="top-promo-actions">
     <button class="btn-preview" onclick="openPreview()">Sneak Peek</button>
-    <a class="btn-buy-sm" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Get Kit ($19)</a>
+    <a class="btn-buy-sm" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Get Kit ($9.99)</a>
   </div>
 </div>
 
@@ -218,7 +256,7 @@
         <button id="rot-2" onclick="setRot(2)">Rot 2</button>
         <button id="rot-3" onclick="setRot(3)">Rot 3</button>
         <button id="rot-4" onclick="setRot(4)">Rot 4</button>
-        <button id="rot-5" onclick="setRot(5)">Rot 5</button>
+        <button id="rot-5" class="active" onclick="setRot(5)">Rot 5</button>
         <button id="rot-6" onclick="setRot(6)">Rot 6</button>
       </div>
     </div>
@@ -240,57 +278,96 @@
 
   <!-- Right Column: Sticky Guide Card + Teaser -->
   <aside class="sidebar-card">
-    <span class="badge">13U–15U Tournament Edition</span>
+    <div class="badge-row">
+      <span class="badge">9 Printable Pages</span>
+      <span class="price-pill">$9.99</span>
+    </div>
     <h2>Club Volleyball Tournament & Rotation Survival Kit</h2>
-    <p>Everything players and parents need for 7:15 AM convention center warmups, reffing duties, and zero-overlap serve receive.</p>
+    <p>A 9-page printable packet built for 7:15 AM convention center warmups, work-team reffing duties, at-home jump drills, and tournament travel.</p>
 
     <ul class="perk-list">
       <li><strong>3-Bag Packing Checklist:</strong> Court backpack, bleacher tote & hotel reset</li>
-      <li><strong>Work-Team Cheat Sheet:</strong> Line flags, libero tracker & R1 signals</li>
-      <li><strong>Printable 5-1 & 6-2 Cards:</strong> Offline court-side pocket reference</li>
-      <li><strong>Match-Day Fueling Guide:</strong> What to eat during 2-hour wave breaks</li>
+      <li><strong>Work-Team Cheat Sheet:</strong> Line flags, libero swaps & R1 signals</li>
+      <li><strong>Offline 5-1 & 6-2 Cards:</strong> Court rotation charts for zero-signal gyms</li>
+      <li><strong>Printable Trackers:</strong> 4-week jump log & weekend carpool/cost sheet</li>
     </ul>
 
     <div class="teaser-snippet">
-      <div class="teaser-snippet-title">Inside Tip #4 (From the Guide):</div>
+      <div class="teaser-snippet-title">Inside Tip #4 (Page 1):</div>
       "Pack 2 pairs of crew socks in your court bag—swapping into dry socks between Wave 1 and Wave 2 resets tired legs before bracket play."
     </div>
 
     <div class="cta-stack">
-      <a class="cta-btn-primary" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Download Full PDF Kit ($19) →</a>
-      <button class="cta-btn-secondary" onclick="openPreview()">👀 Preview 2 Sample Pages Free</button>
+      <a class="cta-btn-primary" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Download 9-Page PDF Kit ($9.99) →</a>
+      <button class="cta-btn-secondary" onclick="openPreview()">👀 Flip Through 3 Sample Pages</button>
     </div>
   </aside>
 </div>
 
-<!-- Sample Pages Preview Modal -->
-<div class="modal-backdrop" id="previewModal" onclick="closePreview(event)">
+<!-- Interactive 3-Tab Sample Preview Modal -->
+<div class="modal-backdrop" id="previewModal" onclick="closePreview()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closePreview()">✕</button>
-    <span class="badge">Free Sample Excerpt</span>
-    <h3 style="font-size:1.15rem; margin-bottom:4px;">Take a Look Inside the Survival Kit</h3>
-    <p style="font-size:0.84rem; color:#94a3b8;">Here are two actual checklists from the printable PDF bundle:</p>
+    <span class="badge">Free Sample Excerpts</span>
+    <h3 style="font-size:1.15rem; margin-top:4px;">Look Inside the 9-Page Printable Kit</h3>
+    <p style="font-size:0.83rem; color:#94a3b8;">Tap the tabs below to inspect actual pages from the PDF:</p>
 
-    <div class="sample-page">
-      <h4>📋 Sample 1: Bag 1 — The Court-Side Backpack</h4>
-      <ul>
-        <li><strong>Both Home & Away Jerseys:</strong> Schedule flips happen mid-day—never leave one in the hotel.</li>
-        <li><strong>Court Shoes Clipped Outside:</strong> Keep slush and convention lobby grit off the sport court.</li>
-        <li><strong>Emergency Fix Pouch:</strong> Pre-wrap, athletic tape, 4 extra hair ties, blister pads & deodorant.</li>
-        <li><strong>10,000mAh Power Bank:</strong> Wall outlets in convention halls are always full by 10:00 AM.</li>
+    <div class="tab-bar">
+      <button id="tab-btn-1" class="tab-btn active" onclick="showTab(1)">Page 1: 3-Bag Checklist</button>
+      <button id="tab-btn-2" class="tab-btn" onclick="showTab(2)">Page 3: Reffing Rules</button>
+      <button id="tab-btn-3" class="tab-btn" onclick="showTab(3)">Pages 8–9: Trackers</button>
+    </div>
+
+    <!-- Tab 1: Interactive Packing Sample -->
+    <div id="tab-1" class="sample-sheet">
+      <div class="sample-sheet-header">
+        <span>Page 1 of 9 • Printable Checklist</span>
+        <span>Try Checking Items</span>
+      </div>
+      <h4>Bag 1: The Court-Side Backpack (Never Leaves the Bench)</h4>
+      <ul class="check-list">
+        <li><label><input type="checkbox" checked /> <span><strong>Both Home & Away Jerseys:</strong> Schedule flips happen mid-day—never leave one in the hotel.</span></label></li>
+        <li><label><input type="checkbox" checked /> <span><strong>2 Pairs of Crew Socks + Knee Pads:</strong> Swap into dry socks between Wave 1 and Wave 2.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Court Shoes Clipped Outside:</strong> Keep parking lot slush and lobby grit off the sport court.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Emergency Pouch + 10,000mAh Power Bank:</strong> Pre-wrap, tape, extra hair ties, blister pads & phone battery.</span></label></li>
       </ul>
     </div>
 
-    <div class="sample-page">
-      <h4>🚩 Sample 2: Work-Team (Reffing) Quick Rules</h4>
-      <ul>
-        <li><strong>Zero Phones at the Table:</strong> Keep phones zipped in bags—R1 refs penalize bench distraction fast.</li>
-        <li><strong>Libero Replacement Rule:</strong> One full rally must occur between two libero swaps (she can't run straight back in).</li>
-        <li><strong>Line Judge Focus:</strong> Watch the line intersection, not the ball, and wait until floor contact to signal.</li>
+    <!-- Tab 2: Work-Team Reffing Sample -->
+    <div id="tab-2" class="sample-sheet" style="display:none;">
+      <div class="sample-sheet-header">
+        <span>Page 3 of 9 • Bench Reference</span>
+        <span>13U–15U USAV Rules</span>
+      </div>
+      <h4>Work-Team (Reffing) Cheat Sheet for Players</h4>
+      <ul class="check-list">
+        <li><span><strong>Zero Phones at the Table:</strong> Keep phones zipped inside backpacks—R1 refs penalize bench distraction fast.</span></li>
+        <li><span><strong>Libero Replacement Rule:</strong> One full rally must happen between two libero swaps (she cannot run straight back in).</span></li>
+        <li><span><strong>Line Judge Focus:</strong> Watch the line intersection, not the ball, and wait until floor contact before raising your flag.</span></li>
+        <li><span><strong>Scoreboard Flipper:</strong> Wait for the R1's hand signal awarding the point, and verify the score every 5 points.</span></li>
       </ul>
     </div>
 
-    <a class="cta-btn-primary" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener" style="margin-top:10px;">Unlock the Complete 4-Part Kit ($19) →</a>
+    <!-- Tab 3: Printable Trackers Sample -->
+    <div id="tab-3" class="sample-sheet" style="display:none;">
+      <div class="sample-sheet-header">
+        <span>Pages 8 & 9 of 9 • Printable Logs</span>
+        <span>Fridge / Binder Ready</span>
+      </div>
+      <h4>4-Week Jump Tracker & Tournament Weekend Log</h4>
+      <p style="font-size:0.8rem; color:#334155; margin-bottom:6px;">Includes two full-page printable tables at the back of the packet:</p>
+      <table class="mini-table">
+        <thead>
+          <tr><th>Printable Sheet</th><th>What It Tracks</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Page 8: 4-Week Jump & Ball Control Log</strong></td><td>Mon/Wed/Fri wall-tap reach height, 50 wall passes, and 20 serving targets per week.</td></tr>
+          <tr><td><strong>Page 9: Tournament Travel & Carpool Log</strong></td><td>Wave start times, court numbers, hotel confirmation, carpool driver & weekend budget.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <a class="cta-btn-primary" href="YOUR_GUMROAD_VOLLEYBALL_LINK" target="_blank" rel="noopener">Get All 9 Printable Pages ($9.99) →</a>
   </div>
 </div>
 
@@ -590,6 +667,13 @@
 
   function closePreview() {
     document.getElementById('previewModal').classList.remove('open');
+  }
+
+  function showTab(num) {
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById('tab-' + i).style.display = (i === num) ? 'block' : 'none';
+      document.getElementById('tab-btn-' + i).classList.toggle('active', i === num);
+    }
   }
 
   function render() {
